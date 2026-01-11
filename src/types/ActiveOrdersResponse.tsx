@@ -1,0 +1,120 @@
+export type MarketCustomer = {
+  userId: string;
+  uid: string;
+  name: string;
+  phone: string;
+  email: string;
+  isVip: boolean;
+  legacyCustomerId: string | null;
+  firstOrder: boolean;
+  level: number;
+  sequence: number;
+  returning: boolean | null;
+};
+
+export type OrderItem = {
+  id: string;
+  uid: string;
+  legacyId: string;
+  name: string;
+  label: string;
+  description: string;
+  sku: string;
+  pricePerKg: number | null;
+  weight: number | null;
+  quantity: number;
+  compensatedQuantity: number;
+  unitQuantity: number;
+  unit: string;
+  category: string;
+  image: string;
+  promotion: string | null;
+  tags: string[] | null;
+  size: number;
+  bin: string | null;
+  customizationJson: string | null;
+  barcodes: string[];
+  vatFree: boolean;
+  vat: number;
+  vatAmount: number;
+  brandName: string;
+  brandPromotionalCard: boolean;
+  collectionData: {
+    id: string | null;
+    name: string | null;
+  };
+  commission: number;
+  specialInstructions: string | null;
+  ratingEnabled: boolean;
+  itemRating: number | null;
+  itemRatingMessage: string | null;
+  withReminder: boolean;
+  hasPriceRange: boolean;
+  minPriceRange: number | null;
+  maxPriceRange: number | null;
+  price: number;
+  totalPrice: number;
+  actualPrice: number;
+  discountInPercent: number | null;
+  customizationPrice: number;
+  isDiscountedFromCampaign: boolean | null;
+  isVirtualItem: boolean;
+  isLocalItem: boolean;
+  digitalItemsData: unknown[];
+  whishDenomiationId: string;
+  productRefId: string;
+  currencyCode: string;
+  isReturnableItem: boolean;
+  pmiProductType: string | null;
+  scannedBarcodes: string[] | null;
+  baseWeight: string;
+  weightedQuantity: number | null;
+  isTotssyItem: boolean;
+  pmiImageUrls: string[] | null;
+  digitalItemsDataLog: unknown[];
+  discountValue: number;
+  uidProduct: string;
+  itemPrice: number;
+  productCustomizationGroupAsList: unknown[] | null;
+  pmiitem: boolean;
+};
+
+export type PickData = {
+  missingItems: unknown[] | null;
+  scannedItems: unknown[] | null;
+  scannedBags: unknown[] | null;
+  pickTime: number;
+  pickerName: string | null;
+  pickerUid: string | null;
+  scannedCard: {
+    qty: number;
+    scannedQty: number;
+    sku: string | null;
+  };
+};
+
+export type ActiveOrder = {
+  id: string;
+  notes: string;
+  marketCustomer: MarketCustomer;
+  items: OrderItem[];
+  currentStatus: string;
+  uid: string;
+  sequenceNumber: number;
+  orderSequenceNumber: string;
+  numberOfItems: number;
+  totalSize: number;
+  customerName: string;
+  isStarCustomer: boolean;
+  createdOn: number;
+  isFirstTimeCustomer: boolean;
+  pickData: PickData;
+  currentStateCreatedOn: number;
+  currentStateCreatedBy: string;
+  hasPmiDeviceItems: boolean;
+  pmiDeviceImagesUploaded: boolean;
+};
+
+export type ActiveOrdersResponse = {
+  activeOrders: ActiveOrder[];
+};
