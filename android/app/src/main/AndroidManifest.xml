@@ -24,5 +24,14 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+<receiver
+    android:name=".ZebraScannerReceiver"
+    android:exported="false">
+    <intent-filter>
+        <action android:name="ZEBRA_SCAN" />
+    </intent-filter>
+</receiver>
+
+
     </application>
 </manifest>

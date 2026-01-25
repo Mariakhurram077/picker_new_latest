@@ -9,6 +9,7 @@ import { AlertDialog } from "../components/AlertDialog";
 import { setStoreName, setToken } from "../service/localStorageManager";
 import colors from "../assets/colors";
 import { Keyboard } from "react-native";
+import { CommonActions } from "@react-navigation/native";
 
 const Container: any = Platform.OS === "ios" ? SafeAreaView : View;
 
@@ -34,7 +35,13 @@ function LoginScreen({ navigation }: LoginProps): React.JSX.Element {
             if (data?.token) {
                 setToken(data.token)
                 setStoreName(data.fullName)
-                navigation.navigate("ActiveOrdersScreen")
+                navigation.dispatch(
+                    CommonActions.reset({
+                        index: 0,
+                        routes: [{ name: "ActiveOrdersScreen" }],
+                    })
+                );
+
             }
             else {
                 AlertDialog({

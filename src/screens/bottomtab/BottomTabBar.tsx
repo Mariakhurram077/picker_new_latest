@@ -6,10 +6,10 @@ import { useProducts } from "../../context/ProductsContext";
 
 export default function BottomTabBar({ state, navigation }: BottomTabBarProps) {
     const { items, bags } = useProducts();
-    const pendingCount = items
-        .filter((item) => item.scannedQty < item.qty)
-        .reduce((total, item) => total + item.qty, 0);
- 
+    const pendingCount = items.reduce((total, item) => {
+        const pendingQty = item.qty - item.scannedQty;
+        return total + Math.max(pendingQty, 0);
+    }, 0);
     const scannedCount = items.reduce(
         (total, item) => total + item.scannedQty,
         0

@@ -18,8 +18,10 @@ export async function loadToken() {
   return authToken;
 }
 
-export function clearToken() {
+export async function clearToken() {
   authToken = null;
+  await AsyncStorage.removeItem("AUTH_TOKEN");
+
 }
 
 export async function setStoreName(name: string) {

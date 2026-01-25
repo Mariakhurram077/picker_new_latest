@@ -1,4 +1,4 @@
-import { ActivityIndicator, FlatList, Image, Platform, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Image, Modal, Platform, Pressable, StatusBar, StyleSheet, Text, TouchableWithoutFeedback, View } from "react-native";
 import { ActiveOrdersProps } from "../types/navigationTypes";
 import { useEffect, useState } from "react";
 import { ActiveOrder } from "../types/ActiveOrdersResponse";
@@ -9,9 +9,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { processOrders } from "../service/processOrderService";
 import { AlertDialog } from "../components/AlertDialog";
 import { useProducts } from "../context/ProductsContext";
-import { getStoreName } from "../service/localStorageManager";
+import { clearToken, getStoreName } from "../service/localStorageManager";
 import { images } from "../assets/images/Images";
-import { useFocusEffect } from '@react-navigation/native';
+import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 
 const Container: any = Platform.OS === "ios" ? SafeAreaView : View;
@@ -21,6 +21,7 @@ function ActiveOrdersScreen({ navigation }: ActiveOrdersProps): React.JSX.Elemen
     const [activeOrdersData, setActiveOrdersData] = useState<ActiveOrder[]>([]);
     const [isLoadingOrders, setIsLoadingOrders] = useState<boolean>(false);
     const [isProcessingOrder, setIsProcessingOrder] = useState<boolean>(false);
+    const [menuVisible, setMenuVisible] = useState(false);
     const { setInitialItems } = useProducts();
     const fetchActiveOrders = async () => {
         try {
@@ -96,6 +97,37 @@ function ActiveOrdersScreen({ navigation }: ActiveOrdersProps): React.JSX.Elemen
             createdOn: order.createdOn,
         });
     };
+    const handleLogout = async () => {
+        try {
+            await clearToken();
+            navigation.dispatch(
+                CommonActions.reset({
+                    index: 0,
+                    routes: [{ name: "LoginScreen" }],
+                })
+            );
+        } catch (error) {
+            Alert.alert("Error", "Failed to logout. Please try again.");
+        }
+    };
+    const showLogoutPopup = () => {
+        Alert.alert(
+            "Logout",
+            "Are you sure you want to logout?",
+            [
+                {
+                    text: "CANCEL",
+                    style: "cancel",
+                },
+                {
+                    text: "LOGOUT",
+                    style: "destructive",
+                    onPress: () => handleLogout(),
+                },
+            ],
+            { cancelable: true }
+        );
+    };
 
 
     return (
@@ -111,6 +143,13 @@ function ActiveOrdersScreen({ navigation }: ActiveOrdersProps): React.JSX.Elemen
                 <View style={style.centerContainer}>
                     <Text style={style.activeOrderText}>ACTIVE ORDERS</Text>
                 </View>
+                <Pressable
+                    style={style.menuIcon}
+                    hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
+                    onPress={() => setMenuVisible(true)}
+                >
+                    <Text style={style.dots}>⋮</Text>
+                </Pressable>
             </View>
             <View style={style.storeContainer}>
                 <Text style={style.storeNameText}>{storeName}</Text>
@@ -148,6 +187,32 @@ function ActiveOrdersScreen({ navigation }: ActiveOrdersProps): React.JSX.Elemen
                     <ActivityIndicator size="large" color={colors.btnTextColor} />
                 </View>
             )}
+
+            {menuVisible && (
+                <Modal
+                    transparent
+                    animationType="fade"
+                    visible={menuVisible}
+                    onRequestClose={() => setMenuVisible(false)}
+                >
+                    <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+                        <View style={style.overlay}>
+                            <View style={style.menu}>
+                                <Pressable
+                                    style={style.menuItem}
+                                    onPress={() => {
+                                        setMenuVisible(false);
+                                        showLogoutPopup();
+                                    }}
+                                >
+                                    <Text style={style.menuText}>Logout</Text>
+                                </Pressable>
+                            </View>
+                        </View>
+                    </TouchableWithoutFeedback>
+                </Modal>
+            )}
+
         </Container>
     );
 
@@ -224,7 +289,44 @@ const style = StyleSheet.create({
         backgroundColor: "rgba(0,0,0,0.2)",
         justifyContent: "center",
         alignItems: "center",
-    }
+    },
+    menuIcon: {
+        position: "absolute",
+        right: 16,
+        bottom: 12,
+    },
+
+    dots: {
+        fontSize: 26,
+        color: "#fff",
+        fontWeight: "bold",
+    },
+
+    menu: {
+        position: "absolute",
+        top: Platform.select({
+            ios: 60,
+            android: (StatusBar.currentHeight || 0) + 20,
+        }),
+        right: 16,
+        backgroundColor: "#fff",
+        borderRadius: 6,
+        elevation: 6,
+        minWidth: 140,
+    },
+
+
+    menuItem: {
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+    },
+
+    menuText: {
+        fontSize: 16,
+        color: "#000",
+        fontFamily: "Poppins-Medium",
+    },
+
 
 });
 

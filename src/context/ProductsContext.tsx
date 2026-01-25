@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState } from "react";
 import { ProcessOrderItem } from "../types/ProcessOrderResponse"
 
 type ProductsContextType = {
+    orderId: string | null;
+    setOrderId: (id: string) => void;
     items: ProcessOrderItem[],
     setInitialItems: (items: ProcessOrderItem[]) => void;
     scanBarcode: (itemId: string, barcode: string) => {
@@ -11,19 +13,25 @@ type ProductsContextType = {
     addBag: (
         barcode: string
     ) => { success: boolean; reason?: "INVALID" | "DUPLICATE" };
-    bags: string[];
+    bags: ProcessOrderItem[];
     unscanItem: (itemId: string) => void;
     removeBag: (barcode: string) => void;
     completeOrderCheck: () =>
         | { canProceed: false; reason: "ITEMS_PENDING" }
         | { canProceed: false; reason: "NO_BAG" }
         | { canProceed: true };
-
+    resetProducts: () => void;
+    getConfirmOrderPayload: () => {
+        scannedItems: ProcessOrderItem[];
+        bags: ProcessOrderItem[];
+    };
 }
 
 const ProductsContext = createContext<ProductsContextType | undefined>(undefined);
 export const ProductProvider = ({ children }: { children: React.ReactNode }) => {
     const [items, setItems] = useState<ProcessOrderItem[]>([]);
+    const [orderId, setOrderId] = useState<string | null>(null);
+
     const setInitialItems = (items: ProcessOrderItem[]) => {
         setItems(
             items.map((item) => ({
@@ -67,7 +75,7 @@ export const ProductProvider = ({ children }: { children: React.ReactNode }) => 
         return result;
     };
 
-    const [bags, setBags] = useState<string[]>([]);
+    const [bags, setBags] = useState<ProcessOrderItem[]>([]);
 
     const addBag = (
         barcode: string
@@ -77,17 +85,53 @@ export const ProductProvider = ({ children }: { children: React.ReactNode }) => 
         if (!normalized.includes("bag")) {
             return { success: false, reason: "INVALID" };
         }
+
         const alreadyExists = bags.some(
-            (b) => b.toLowerCase() === normalized
+            (b) => b.sku.toLowerCase() === normalized
         );
 
         if (alreadyExists) {
             return { success: false, reason: "DUPLICATE" };
         }
 
-        setBags((prev) => [...prev, barcode]);
+        const bagItem: ProcessOrderItem = {
+            id: normalized,
+            sku: barcode,
+            name: "Bag",
+            qty: 0,
+            scannedQty: 0,
+            imageUrl: "",
+            description: "",
+            bin: null,
+            missingQty: 0,
+            barcodes: [],
+            withReminder: false,
+            brandPromotionalCard: false,
+            serialNumbers: null,
+            productRefId: "",
+            pmiProductType: "",
+            unit: "",
+            pluWeightThreshold: 0,
+            scannedBarcodes: null,
+            baseWeight: "",
+            weightedQuantity: null,
+            variants: null,
+            parentId: "",
+            isTotssyItem: false,
+            variantConfig: null,
+            isVirtualItem: false,
+            isLocalItem: false,
+            digitalItemsData: [],
+            pmiitem: false,
+            price: 0,
+            legacyId: "",
+            customizationJson: null
+        };
+
+        setBags((prev) => [...prev, bagItem]);
         return { success: true };
     };
+
 
     const unscanItem = (itemId: string) => {
         setItems((prev) =>
@@ -102,10 +146,11 @@ export const ProductProvider = ({ children }: { children: React.ReactNode }) => 
     const removeBag = (barcode: string) => {
         setBags((prev) =>
             prev.filter(
-                (b) => b.toLowerCase() !== barcode.toLowerCase()
+                (b) => b.sku.toLowerCase() !== barcode.toLowerCase()
             )
         );
     };
+
 
     const completeOrderCheck = () => {
         const hasPendingItems = items.some(
@@ -122,13 +167,35 @@ export const ProductProvider = ({ children }: { children: React.ReactNode }) => 
 
         return { canProceed: true } as const;
     };
+    const resetProducts = () => {
+        setItems([]);
+        setBags([]);
+    };
+
+    const getConfirmOrderPayload = () => {
+        const scannedItems = items
+            .filter(item => item.scannedQty > 0)
+            .map(item => ({
+                ...item,
+                quantity: item.scannedQty,
+            }));
+
+        return {
+            scannedItems,
+            bags,
+        };
+    };
 
     return (
         <ProductsContext.Provider value={{
             items, setInitialItems,
             scanBarcode, addBag,
             bags, unscanItem,
-            removeBag, completeOrderCheck
+            removeBag, completeOrderCheck,
+            resetProducts,
+            getConfirmOrderPayload,
+            orderId,
+            setOrderId
         }}>
             {children}
         </ProductsContext.Provider>

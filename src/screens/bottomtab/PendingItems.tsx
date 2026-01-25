@@ -4,17 +4,15 @@ import CompleteOrderButton from "../../components/CompleteOrderButton";
 import ProductsRow from "../../components/ProductsRow";
 import { useNavigation } from "@react-navigation/native";
 import { Camera } from "react-native-vision-camera";
-import { useCompleteOrder } from "../../service/completeOrderCall";
 
-function PendingItems(): React.JSX.Element {
+
+function PendingItems({ onComplete }: { onComplete: () => void }): React.JSX.Element {
     const { items } = useProducts();
     const navigation = useNavigation<any>();
 
     const pending = items.filter(
         (item) => item.scannedQty < item.qty
     );
-    const { handleCompleteOrder } = useCompleteOrder();
-
     const requestCameraPermissionAndNavigate = async (itemId: string) => {
         let status = Camera.getCameraPermissionStatus();
 
@@ -55,9 +53,8 @@ function PendingItems(): React.JSX.Element {
                 <View style={{ marginTop: 20 }}>
                     <CompleteOrderButton
                         title="COMPLETE ORDER"
-                        onPress={() => {
-                            handleCompleteOrder()
-                        }}
+                        onPress={onComplete}
+
                     />
                 </View>
             }

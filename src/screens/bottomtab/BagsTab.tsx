@@ -6,12 +6,10 @@ import CompleteOrderButton from "../../components/CompleteOrderButton";
 import ProductsRow from "../../components/ProductsRow";
 import { images } from "../../assets/images/Images";
 import { Camera } from "react-native-vision-camera";
-import { useCompleteOrder } from "../../service/completeOrderCall";
 
-function BagsTab(): React.JSX.Element {
+function BagsTab({ onComplete }: { onComplete: () => void }): React.JSX.Element {
     const { bags, removeBag } = useProducts();
     const navigation = useNavigation<any>();
-    const { handleCompleteOrder } = useCompleteOrder();
 
     const requestCameraPermissionAndNavigate = async () => {
         let status = Camera.getCameraPermissionStatus();
@@ -55,22 +53,21 @@ function BagsTab(): React.JSX.Element {
         <View style={styles.container}>
             <FlatList
                 data={bags}
-                keyExtractor={(item, index) => item + index}
+                keyExtractor={(item, index) => item.id}
                 renderItem={({ item }) => (
                     <ProductsRow
                         itemName={"Bag"}
                         imageUrl={images.bagIcon}
-                        sku={item}
-                        onLongPress={() => handleLongPress(item)}
+                        sku={item.sku}
+                        onLongPress={() => handleLongPress(item.sku)}
                     />
                 )}
                 ListFooterComponent={
                     <View style={{ marginTop: 20 }}>
                         <CompleteOrderButton
                             title="COMPLETE ORDER"
-                            onPress={() => {
-                                handleCompleteOrder()
-                            }}
+                            onPress={onComplete}
+
                         />
                     </View>
                 }

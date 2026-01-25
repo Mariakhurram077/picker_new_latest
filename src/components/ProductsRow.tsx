@@ -4,7 +4,7 @@ import { ImageSourcePropType } from 'react-native';
 
 type Props = {
     itemName?: string;
-    imageUrl?: string | ImageSourcePropType;
+    imageUrl: string | ImageSourcePropType;
     sku?: string;
     qty?: number;
     scannedQty?: number;
@@ -17,17 +17,16 @@ function ProductsRow(props: Props): React.JSX.Element {
     return (
         <Pressable
             onPress={props.onPress}
-            onLongPress={props.onLongPress}  
-            delayLongPress={500}             
+            onLongPress={props.onLongPress}
+            delayLongPress={500}
             disabled={!props.onPress && !props.onLongPress}
             style={style.container}>
-            {props.imageUrl && (
-                <Image
-                    source={typeof props.imageUrl === 'string' ? { uri: props.imageUrl } : props.imageUrl}
-                    style={style.image}
-                    resizeMode="contain"
-                />
-            )}
+            <Image
+                source={typeof props.imageUrl === 'string' ? { uri: props.imageUrl } : props.imageUrl}
+                style={style.image}
+                resizeMode="contain"
+            />
+
 
             <View style={style.middle}>
                 {props.itemName && (
