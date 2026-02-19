@@ -1,15 +1,16 @@
-import { ActivityIndicator, Platform, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, StatusBar, StyleSheet, Switch, Text, View } from "react-native";
 import { LoginProps } from "../types/navigationTypes";
 import CustomTextField from "../components/CustomTextField";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import CustomButton from "../components/BottomButton";
 import { loginUser } from "../service/loginService";
 import { AlertDialog } from "../components/AlertDialog";
-import { setStoreName, setToken } from "../service/localStorageManager";
+import { setBaseUrl, setStoreName, setToken } from "../service/localStorageManager";
 import colors from "../assets/colors";
 import { Keyboard } from "react-native";
 import { CommonActions } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const Container: any = Platform.OS === "ios" ? SafeAreaView : View;
 
@@ -17,6 +18,23 @@ function LoginScreen({ navigation }: LoginProps): React.JSX.Element {
     const [userName, setUserName] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [isStaging, setIsStaging] = useState(false);
+    useEffect(() => {
+        loadServer();
+    }, []);
+
+    const loadServer = async () => {
+        const server = await AsyncStorage.getItem('SERVER_ENV');
+        if (server === 'STAGING') {
+            setIsStaging(true);
+        }
+    };
+
+    const toggleSwitch = async () => {
+        const newValue = !isStaging;
+        setIsStaging(newValue);
+        await setBaseUrl(newValue ? 'STAGING' : 'LIVE')
+    };
 
     const login = async () => {
         Keyboard.dismiss();
@@ -66,7 +84,19 @@ function LoginScreen({ navigation }: LoginProps): React.JSX.Element {
             <StatusBar
                 barStyle="light-content"
             />
-            <View style={style.header}></View>
+            <View style={style.header}>
+                <View style={style.switchRow}>
+                    <Text style={style.label}>
+                        {isStaging ? 'Staging Server' : 'Live Server'}
+                    </Text>
+                    <Switch
+                        trackColor={{ false: '#d3d3d3', true: '#ff4833ff' }}
+                        thumbColor={isStaging ? '#ffffff' : '#f4f3f4'} 
+                        value={isStaging}
+                        onValueChange={toggleSwitch}
+                    />
+                </View>
+            </View>
             <Text style={style.headerText}>Enter your username and password.</Text>
             <CustomTextField placeholder="Username" value={userName} isPassword={false} onValueChange={setUserName} style={style.inputField} />
             <CustomTextField placeholder="Password." value={password} isPassword={true} onValueChange={setPassword} style={style.inputField} />
@@ -93,7 +123,9 @@ const style = StyleSheet.create({
         height: Platform.select({
             ios: 50,
             android: (StatusBar.currentHeight || 0) + 50,
-        })
+        }),
+        alignItems: 'center',
+        justifyContent: 'center'
     },
 
     headerText: {
@@ -126,6 +158,18 @@ const style = StyleSheet.create({
         marginTop: 50,
         alignSelf: 'center',
         paddingHorizontal: 50
+    },
+    switchRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 20
+    },
+    label: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#fff',
+        marginEnd: 10
     }
 });
 

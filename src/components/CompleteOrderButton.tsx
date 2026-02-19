@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, ViewStyle } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, ViewStyle } from "react-native";
 import colors from "../assets/colors";
 
 type CompleteOrderButtonProps = {
@@ -9,9 +9,9 @@ type CompleteOrderButtonProps = {
 
 function CompleteOrderButton(props: CompleteOrderButtonProps): React.JSX.Element {
     return (
-        <Pressable onPress={props.onPress} style={[style.customButton, props.style]}>
+        <TouchableOpacity onPress={props.onPress} style={[style.customButton, props.style]}>
             <Text style={style.btnText}>{props.title}</Text>
-        </Pressable>
+        </TouchableOpacity>
     );
 };
 

@@ -13,7 +13,7 @@ function CustomTextField(props: CustomTextInputProps): React.JSX.Element {
     return (
         <TextInput style={[styles.textInput, props.style]}
             placeholder={props.placeholder}
-            placeholderTextColor={"light-grey"}
+            placeholderTextColor={"#9d9a9aff"}
             value={props.value}
             onChangeText={props.onValueChange}
             secureTextEntry={props.isPassword}

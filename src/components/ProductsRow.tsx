@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import colors from "../assets/colors";
 import { ImageSourcePropType } from 'react-native';
 
@@ -15,7 +15,7 @@ type Props = {
 
 function ProductsRow(props: Props): React.JSX.Element {
     return (
-        <Pressable
+        <TouchableOpacity
             onPress={props.onPress}
             onLongPress={props.onLongPress}
             delayLongPress={500}
@@ -55,7 +55,7 @@ function ProductsRow(props: Props): React.JSX.Element {
                         </Text>
                     </View>
                 )}
-        </Pressable>
+        </TouchableOpacity>
     );
 }
 

@@ -1,8 +1,8 @@
-import { BASE_URL_STAGING } from "../utils/Constants";
-import { getToken } from "./localStorageManager";
+import { getBaseUrl, getToken } from "./localStorageManager";
 
 async function request(endpoint: string, options: RequestInit = {}) {
   const token = getToken();
+  const baseUrl = await getBaseUrl();
 
   const headers: HeadersInit_ = {
     "Content-Type": "application/json",
@@ -10,7 +10,7 @@ async function request(endpoint: string, options: RequestInit = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${BASE_URL_STAGING}${endpoint}`, {
+  const response = await fetch(`${baseUrl}${endpoint}`, {
     ...options,
     headers,
   });

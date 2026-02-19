@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, Image, StyleSheet, Pressable } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { formatMinutesSeconds, getElapsedTimeHoursMins } from "../utils/Utilities";
 import colors from "../assets/colors";
 
@@ -18,7 +18,7 @@ type OrderRowProps = {
 
 export default function ActiveOrderCard(order: OrderRowProps) {
     return (
-        <Pressable style={styles.card} onPress={() => order.onPress()}>
+        <TouchableOpacity style={styles.card} onPress={() => order.onPress()}>
             <View style={styles.sequenceLayout}>
                 <Text style={styles.sequenceText}>{order.sequenceNumber ?? "123"}</Text>
             </View>
@@ -55,7 +55,7 @@ export default function ActiveOrderCard(order: OrderRowProps) {
                     {order.notes && order.notes.trim() !== "" ? order.notes : ""}
                 </Text>
             </View>
-        </Pressable>
+        </TouchableOpacity>
     );
 }
 

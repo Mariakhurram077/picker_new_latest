@@ -14,6 +14,7 @@ import {
     StatusBar,
     StyleSheet,
     Text,
+    ToastAndroid,
     View,
 } from "react-native";
 import colors from "../assets/colors";
@@ -43,7 +44,12 @@ function ProductsScreen({ navigation, route }: ProcessOrderProps) {
     const allowExitRef = useRef(false);
 
     const { ZebraScanner } = NativeModules;
+    
     const handleZebraScan = (barcode: string) => {
+        ToastAndroid.show(
+            `Barcode detected: ${barcode}`,
+            ToastAndroid.LONG
+        );
         const code = barcode.trim();
         if (code.toLowerCase().includes("bag")) {
             const res = addBag(code);

@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList, View, Text, StyleSheet, Alert } from "react-native";
+import { FlatList, View, StyleSheet, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useProducts } from "../../context/ProductsContext";
 import CompleteOrderButton from "../../components/CompleteOrderButton";
@@ -53,7 +53,7 @@ function BagsTab({ onComplete }: { onComplete: () => void }): React.JSX.Element 
         <View style={styles.container}>
             <FlatList
                 data={bags}
-                keyExtractor={(item, index) => item.id}
+                keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
                     <ProductsRow
                         itemName={"Bag"}
